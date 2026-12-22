@@ -1,0 +1,139 @@
+.figure {
+  margin: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.allowedBand {
+  fill: #2f9e5b;
+  fill-opacity: 0.1;
+}
+
+.excursionBand {
+  fill: #d6372c;
+  fill-opacity: 0.12;
+}
+
+.grid {
+  stroke: #e3e8ee;
+  stroke-width: 1;
+}
+
+.rangeLine {
+  stroke: #2f9e5b;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.limitLine {
+  stroke: var(--tone-danger-fg);
+  stroke-width: 1.5;
+}
+
+.limitLabel {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--tone-danger-fg);
+  text-anchor: end;
+}
+
+.line {
+  fill: none;
+  stroke: #0b5cad;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.yLabel {
+  font-size: 12px;
+  fill: var(--color-text-muted);
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.xLabel {
+  font-size: 12px;
+  fill: var(--color-text-muted);
+  text-anchor: middle;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.keyLine { height: 3px !important; background: #0b5cad; }
+.keyAllowed { background: rgb(47 158 91 / 20%); border: 1px dashed #2f9e5b; }
+.keyExcursion { background: rgb(214 55 44 / 20%); }
+.keyLimit { height: 2px !important; background: var(--tone-danger-fg); }
+
+.tableToggle {
+  margin-top: var(--space-3);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tableWrap {
+  max-height: 320px;
+  margin-top: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 6px var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface-muted);
+}
+
+.outRow td {
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--color-text-muted);
+}

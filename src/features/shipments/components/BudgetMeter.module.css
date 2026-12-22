@@ -1,0 +1,31 @@
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tone-neutral-bg);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.low { background: #3b7fd0; }
+.high { background: #d18400; }
+.over { background: var(--tone-danger-fg); }
+
+.text {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

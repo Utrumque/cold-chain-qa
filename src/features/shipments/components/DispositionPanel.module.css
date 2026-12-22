@@ -1,0 +1,50 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: 1.0625rem;
+}
+
+.saved {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--tone-ok-bg);
+  color: var(--tone-ok-fg);
+}
+
+.saved p {
+  margin: 0 0 var(--space-2);
+}
+
+.nextLink {
+  font-weight: 600;
+  color: var(--tone-ok-fg);
+}
+
+.outcome p {
+  margin: var(--space-1) 0 0;
+}
+
+.meta {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-border-strong);
+  background: var(--color-surface-muted);
+}
+
+.quarantineNote {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--tone-warn-bg);
+  color: var(--tone-warn-fg);
+  font-size: 0.875rem;
+}
