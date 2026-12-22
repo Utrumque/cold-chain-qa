@@ -3,6 +3,8 @@
 A React app that helps a pharmaceutical **Quality Assurance specialist** review temperature
 excursions on cold-chain shipments and record a release / quarantine / reject decision.
 
+**Live demo:** https://utrumque.github.io/cold-chain-qa/
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173

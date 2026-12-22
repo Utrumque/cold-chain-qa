@@ -7,7 +7,7 @@ import { routes } from '@/app/router/routes';
 import '@/app/styles/global.css';
 
 const queryClient = createQueryClient();
-const router = createBrowserRouter(routes);
+const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
