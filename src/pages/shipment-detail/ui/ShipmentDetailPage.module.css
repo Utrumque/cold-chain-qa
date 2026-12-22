@@ -1,0 +1,101 @@
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 1.5rem;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title:focus-visible {
+  outline: 3px solid var(--color-focus);
+}
+
+.subtitle {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.card {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  margin-bottom: var(--space-3);
+  font-size: 1.0625rem;
+}
+
+.decision {
+  border-top: 4px solid var(--color-primary);
+}
+
+@media (max-width: 960px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main,
+  .side {
+    display: contents;
+  }
+
+  .orderChart { order: 1; }
+  .orderExcursions { order: 2; }
+  .orderDecision { order: 3; }
+  .orderFacts { order: 4; }
+  .orderAudit { order: 5; }
+}

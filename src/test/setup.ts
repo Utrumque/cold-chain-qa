@@ -1,10 +1,9 @@
 ﻿import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { resetDb } from '../api/shipmentsApi';
-import { resetSimulation, setSimulation } from '../api/simulation';
+import { resetDb } from '@/entities/shipment/testing';
+import { resetSimulation, setSimulation } from '@/shared/api';
 
-// jsdom has no layout engine; ScrollRestoration calls this.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 beforeEach(() => {

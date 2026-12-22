@@ -12,6 +12,9 @@ npm run build      # type-check + production build
 
 Requires Node 22.22+ (React Router and jsdom need it).
 
+**Demo controls** in the page footer can slow the network or make requests fail, so the loading and
+error states can be seen.
+
 ---
 
 ## The problem
@@ -56,53 +59,45 @@ The design follows from this:
 | Work through the queue | After saving, a **"Review next: CC-xxxx →"** link goes to the next most urgent shipment. |
 | Share a view | Filters and sorting live in the URL, so views can be bookmarked and Back works. |
 
-## Features vs. requirements
-
-1. **Primary view**: the review queue (`/shipments`): summary cards, filters, sortable table.
-2. **Meaningful data**: 48 generated shipments across 9 products in 3 storage classes, each with a
-   15-minute logger trace (up to ~400 readings), with excursions shaped like real ones (ramp,
-   plateau, recovery).
-3. **Ways to explore**: full-text search (multi-term), severity filter (multi-select), review-status and
-   storage filters, sorting on 5 columns, quick-filter cards, and a chart in the detail view.
-4. **Detail view**: `/shipments/:id`: chart, excursions, facts, audit trail, decision panel.
-5. **State-changing action**: recording a disposition (release / quarantine / reject). This updates the
-   detail view, the queue and the counters.
-6. **Loading / empty / error states**: skeletons; separate empty states for "no matches", "all caught up"
-   and "nothing with this status"; error panels with retry; 404 for unknown shipments; failed saves keep
-   the reviewer's input. **Demo controls** in the footer can slow the network or make requests fail, so
-   you can see these states.
-7. **Responsive**: the table turns into cards on phones; on narrow screens the detail page becomes one
-   column and puts the decision right after the evidence.
-8. **Accessibility**: see [below](#accessibility).
-
 ## Architecture
+
+The code follows [Feature-Sliced Design](https://feature-sliced.design/):
 
 ```
 src/
-├── domain/              Pure TypeScript. No React. The business logic.
-│   ├── types.ts           Domain model
-│   ├── excursion.ts       Readings → excursions → severity
-│   ├── review.ts          Disposition rules + validation (shared by UI and "server")
-│   ├── shipmentQuery.ts   Filter/sort, URL (de)serialisation, queue stats
-│   └── labels.ts          All user-facing wording for enums
-├── api/                 The fake backend
-│   ├── mockData.ts        Seeded, deterministic data generator
-│   ├── shipmentsApi.ts    Async "endpoints": list, detail, submit disposition
-│   └── simulation.ts      Latency / failure knobs (Demo controls, tests)
-├── features/shipments/  The feature: pages, data hooks, components
-│   ├── api.ts             TanStack Query hooks (the only way UI talks to the API)
-│   ├── useShipmentQuery.ts  URL-backed filter state
-│   ├── ShipmentsPage.tsx  Queue (container)
-│   ├── ShipmentDetailPage.tsx
-│   └── components/        Table, filters, chart, form, …
-├── components/ui/       Generic, reusable: Button, Badge, StatePanel, Skeleton
-├── app/                 Routing, layout, query client
-└── test/                Test setup, fixtures, renderApp helper
+├── app/                        Router, layout, providers (query client), global styles
+├── pages/
+│   ├── shipments/              Review queue
+│   └── shipment-detail/        One shipment: evidence + decision
+├── widgets/
+│   └── shipment-table/         Sortable queue table (cards on phones)
+├── features/
+│   ├── filter-shipments/       URL-backed search/filter/sort state, FilterBar, QueueSummary presets
+│   └── record-disposition/     Release / quarantine / reject: form, panel, mutation
+├── entities/
+│   └── shipment/
+│       ├── model/              Pure TS, no React: types, excursion analysis, disposition rules,
+│       │                       filter/sort + URL (de)serialisation, labels
+│       ├── api/                Fake backend (seeded mock data, async endpoints) + query hooks
+│       ├── ui/                 Badges, budget meter, temperature chart, detail sections
+│       ├── testing/            Test fixtures
+│       ├── index.ts            Public API
+│       └── testing.ts          Public API for tests only
+├── shared/
+│   ├── ui/                     Button, Badge, StatePanel, Skeleton
+│   ├── lib/                    Formatting, seeded PRNG
+│   └── api/                    ApiError, network simulation (latency / failures)
+└── test/                       Vitest setup, renderApp helper
 ```
 
-**Dependencies flow one way:** `app → features → components/ui, domain, api`, and `api → domain`.
-The domain layer imports nothing from React or the API, so the most important logic (severity,
-decision rules, filtering) is plain functions that are tested directly.
+**Imports only go down the layers:** `app → pages → widgets → features → entities → shared`. Slices
+on the same layer don't import each other, and other slices import a slice only through its
+`index.ts` (`@/entities/shipment`, `@/features/record-disposition`, …). Inside a slice, imports are
+relative.
+
+The shipment's business logic (severity, decision rules, filtering) lives in `entities/shipment/model`
+as plain functions with no React. The UI and the fake server both use them, and they are tested
+directly.
 
 ### Data flow
 
@@ -164,40 +159,6 @@ No global store (Redux/Zustand): no state is client-only *and* shared. If that c
 Left out on purpose: a global store, a form library (one form, two fields), a chart library, and a
 component library.
 
-## Accessibility
-
-- Semantic structure: landmarks, one `h1` per page, real `<table>` with `scope` on headers, `<dl>` for
-  facts, `<fieldset>`/`<legend>` for grouped controls, and a skip link.
-- Sortable columns are `<button>`s inside headers with `aria-sort`.
-- Status is never shown by colour alone: badges have text and a shape cue (critical uses a diamond).
-- The result count ("Showing 12 of 48 shipments") is a polite live region, so filtering is announced.
-- **Focus management:** after client-side navigation, focus goes to the detail page heading. Failed
-  validation focuses the first invalid field. After saving, focus goes to the confirmation.
-- Errors are linked to their fields with `aria-describedby` and `aria-invalid`. Disabled options say *why*
-  they are disabled.
-- Chart: `role="img"` with a generated text summary, and an "all readings as a table" alternative.
-- Severity filter chips are real checkboxes styled as chips, so keyboard and screen reader behaviour is
-  native. Visible `:focus-visible` rings, and `prefers-reduced-motion` is respected.
-- Rows can be clicked anywhere with a mouse, but the only tab stop is the link in the first cell.
-
-Not done: a full screen reader pass (NVDA/VoiceOver) and automated axe checks. Both are next steps.
-
-## Testing
-
-`npm test` runs 48 tests in about 4 s:
-
-- **Domain unit tests** (`src/domain/*.test.ts`): excursion grouping, severity thresholds (including
-  boundaries), decision rules and validation, filtering and sorting, and the URL round trip (including
-  malformed URLs).
-- **Component tests** (`DispositionForm.test.tsx`): validation, focus on error, accessible descriptions,
-  disabled options, keeping input after a failed save.
-- **Integration tests** (`ShipmentsPage.test.tsx`, `ShipmentDetailPage.test.tsx`): the whole app with the
-  real router and query client against the fake API (latency set to 0). Covers loading → data, search →
-  empty state → clear, filters from the URL, sorting and `aria-sort`, error → retry, open detail → back
-  with filters kept, record a decision → audit trail and "review next", a failed save, and 404.
-
-The tests use roles and labels, so they double as a basic accessibility check.
-
 ## Assumptions and tradeoffs
 
 - **Severity model is simplified.** Real stability budgets can depend on temperature (for example
@@ -228,23 +189,3 @@ The tests use roles and labels, so they double as a basic accessibility check.
 7. **Bulk actions** for routine cases (for example release several minor excursions with one note), with
    care, because each decision still needs its own audit record.
 8. Dark mode (the colour tokens are already centralised), i18n of labels and dates, ESLint + Prettier in CI.
-
-## How the architecture would grow
-
-- **More features** (carrier performance, logger management, …) → more folders under `features/`, each with
-  its own `api.ts`, pages and components. Shared domain types stay in `domain/`.
-- **Real backend** → replace `src/api/shipmentsApi.ts` with HTTP calls (ideally types generated from
-  OpenAPI). Nothing above `features/*/api.ts` would change.
-- **Several reviewers at once** → optimistic concurrency (send the version you reviewed, handle 409),
-  plus polling or websockets that invalidate the query cache.
-- **Bigger team** → a shared design-system package from `components/ui`, Storybook for it, and route-level
-  code splitting (`lazy` routes).
-
-### Things I'd refactor
-
-- `ShipmentsPage.tsx` holds the empty-state logic and the loading skeleton. As the page grows, these should
-  be separate components.
-- The decision → status → audit-label mapping appears in both `review.ts` and `shipmentsApi.ts`. It should
-  be one table in the domain layer.
-- `TemperatureChart` computes geometry and renders in one component. Moving the scale/geometry into a pure
-  `chartGeometry.ts` would make it unit-testable.
